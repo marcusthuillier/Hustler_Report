@@ -1,5 +1,5 @@
 // Offline shell for Hustler Report. Bump VERSION whenever app files change.
-const VERSION = "hustler-v2";
+const VERSION = "hustler-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
                 "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -13,7 +13,8 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-// Same-origin files: serve from cache instantly, refresh the cache in the background.
+// Same-origin files: serve from cache instantly, refresh the cache in the background
+// (the page itself is the exception, see below).
 // Everything else (the NYC Open Data plate lookup) goes straight to the network.
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
@@ -24,6 +25,11 @@ self.addEventListener("fetch", e => {
       if (res.ok) cache.put(e.request, res.clone());
       return res;
     }).catch(() => cached);
+    // The page itself: network first so updates show at once, but give up after
+    // 3 s on airport signal and use the cached copy.
+    if (e.request.mode === "navigate" && cached) {
+      return Promise.race([fresh, new Promise(r => setTimeout(() => r(cached), 3000))]);
+    }
     return cached || fresh;
   }));
 });

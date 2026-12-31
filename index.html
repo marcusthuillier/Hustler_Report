@@ -5,202 +5,432 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hustler Report</title>
 <meta name="description" content="Report illegal taxi solicitation at JFK and LaGuardia.">
-<meta name="theme-color" content="#c2410c">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hustler">
 <style>
   :root {
-    --bg: #f6f5f2; --card: #fff; --ink: #1c1c1c; --muted: #6b6b6b;
-    --line: #e3e1dc; --accent: #c2410c; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+    color-scheme: light dark;
+    --bg: #f5f5f7; --surface: #ffffff; --surface-2: #f0f0f3; --ink: #111114; --ink-2: #3f3f46;
+    --muted: #71717a; --line: #e4e4e7; --accent: #c2410c; --accent-ink: #ffffff; --accent-soft: #fff1e8;
+    --blue: #1d4ed8; --blue-soft: #eef3ff; --green: #15803d; --green-soft: #ecfdf3;
+    --amber: #a16207; --amber-soft: #fef9e7; --red: #b91c1c; --red-soft: #fef2f2;
+    --violet: #6d28d9; --violet-soft: #f4f0ff;
+    --radius: 14px; --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .04);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #121212; --card: #1d1d1d; --ink: #ececec; --muted: #9a9a9a;
-            --line: #2e2e2e; --accent: #ea580c; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; }
+    :root {
+      --bg: #0f0f10; --surface: #1a1a1d; --surface-2: #242428; --ink: #f4f4f5; --ink-2: #d4d4d8;
+      --muted: #a1a1aa; --line: #2e2e33; --accent: #f97316; --accent-ink: #1a0a00; --accent-soft: #2a1608;
+      --blue: #93b4ff; --blue-soft: #16203a; --green: #6ee7a0; --green-soft: #0f2a1b;
+      --amber: #fcd34d; --amber-soft: #2b230c; --red: #fca5a5; --red-soft: #2e1313;
+      --violet: #c4b5fd; --violet-soft: #221a3a; --shadow: none;
+    }
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
-         background: var(--bg); color: var(--ink);
-         padding: env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom)); }
-  main { padding: 0 16px; max-width: 560px; margin: 0 auto; }
-  header { padding: 16px 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  h1 { margin: 0; font-size: 22px; }
-  .net { font-size: 12px; color: var(--muted); }
-  .net.off { color: var(--warn); font-weight: 600; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-          padding: 14px; margin: 12px 0; }
-  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase;
-             letter-spacing: .05em; color: var(--muted); }
-  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
-  input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
-          border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-  textarea { min-height: 80px; font-size: 15px; }
-  #complaint { min-height: 190px; font-size: 14px; }
-  .row { display: flex; gap: 8px; }
-  .row > * { flex: 1; min-width: 0; }
-  button { font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 8px;
-           padding: 11px 12px; background: var(--card); color: var(--ink); cursor: pointer; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.danger { color: var(--bad); }
-  button.link { border: 0; background: none; padding: 8px 0; color: var(--accent); }
-  .snap { display: flex; flex-direction: column; align-items: center; justify-content: center;
-          width: 100%; min-height: 170px; margin: 12px 0 6px; border-radius: 16px; font-size: 26px;
-          background: var(--accent); border: 0; color: #fff; box-shadow: 0 6px 20px rgb(194 65 12 / .25); }
-  .snap small { font-size: 14px; font-weight: 500; opacity: .9; margin-top: 4px; }
-  .snap:active { transform: scale(.99); }
-  .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 4px; }
-  .checks label { display: flex; gap: 10px; align-items: center; color: var(--ink); font-size: 15px; margin: 9px 0; }
-  .checks input[type=checkbox] { width: 20px; height: 20px; flex: none; }
-  .status { font-size: 14px; margin-top: 8px; }
-  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
-  .muted { color: var(--muted); font-size: 13px; }
-  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
-  .photo { position: relative; }
-  .photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
-  .photo button { width: 100%; margin-top: 4px; padding: 6px; font-size: 13px; }
-  .steps { margin: 0; padding-left: 20px; } .steps li { margin: 6px 0; }
-  .item { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line);
-          cursor: pointer; }
-  .item:first-child { border-top: 0; }
-  .item img, .item .noimg { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; flex: none;
-          background: var(--bg); }
-  .item .body { flex: 1; min-width: 0; }
-  .item b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px;
-          border: 1px solid var(--line); margin: 3px 4px 0 0; }
-  .pill.draft { border-color: var(--accent); color: var(--accent); }
-  .pill.bad { border-color: var(--bad); }
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 0; }
-  .saved { font-size: 12px; color: var(--muted); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+       stroke-linecap: round; stroke-linejoin: round; }
   .hidden { display: none !important; }
-  a { color: var(--accent); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- app bar ---------- */
+  .appbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+            padding-top: env(safe-area-inset-top); }
+  .appbar .wrap { display: flex; align-items: center; gap: 10px; min-height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .net { display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+         color: var(--amber); background: var(--amber-soft); padding: 4px 10px; border-radius: 99px; }
+  .net.show { display: inline-flex; }
+  .net::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .iconbtn { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-left: -8px;
+             border: 0; border-radius: 10px; background: none; color: var(--ink); }
+  .iconbtn:active { background: var(--surface-2); }
+  .bar-title { flex: 1; min-width: 0; }
+  .bar-title b { display: block; font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-title span { font-size: 12px; color: var(--muted); }
+  .saved { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px;
+           opacity: 0; transition: opacity .2s; }
+  .saved.show { opacity: 1; }
+  .saved .i { width: 14px; height: 14px; }
+
+  /* ---------- generic ---------- */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow); padding: 16px; margin: 0 0 12px; }
+  .card-h { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; font-weight: 650; }
+  .card-h .i { color: var(--muted); width: 18px; height: 18px; }
+  .card-h small { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--muted); }
+  .section-h { display: flex; align-items: center; justify-content: space-between; margin: 24px 2px 10px; }
+  .section-h h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  label.f { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 14px 0 6px; }
+  label.f:first-child { margin-top: 0; }
+  .input { width: 100%; background: var(--surface-2); border: 1px solid transparent; border-radius: 10px;
+           padding: 12px; min-height: 46px; outline: none; transition: border-color .15s, background .15s; }
+  .input:focus { border-color: var(--accent); background: var(--surface); }
+  .input::placeholder { color: var(--muted); opacity: .8; }
+  textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+         padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+         font-weight: 600; font-size: 15px; transition: transform .05s, background .15s; }
+  .btn:active { transform: scale(.985); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { border-color: transparent; background: none; color: var(--accent); }
+  .btn.block { width: 100%; }
+  .btn.sm { min-height: 38px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+  .btn.danger { color: var(--red); }
+
+  /* segmented control */
+  .seg { display: flex; background: var(--surface-2); border-radius: 11px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: 0; background: none; border-radius: 9px; min-height: 38px;
+                font-weight: 600; font-size: 14px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink);
+                box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+  .seg button .n { font-weight: 500; opacity: .7; margin-left: 4px; }
+
+  /* chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
+          padding: 8px 14px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .chip .i { width: 16px; height: 16px; display: none; }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .chip[aria-pressed="true"] .i { display: block; }
+
+  /* callouts */
+  .callout { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 12px;
+             font-size: 14px; margin-top: 12px; background: var(--surface-2); color: var(--ink-2); }
+  .callout .i { margin-top: 1px; width: 18px; height: 18px; }
+  .callout b { display: block; color: var(--ink); }
+  .callout.ok { background: var(--green-soft); } .callout.ok .i { color: var(--green); }
+  .callout.warn { background: var(--amber-soft); } .callout.warn .i { color: var(--amber); }
+  .callout.bad { background: var(--red-soft); } .callout.bad .i { color: var(--red); }
+  .callout.info { background: var(--blue-soft); } .callout.info .i { color: var(--blue); }
+
+  /* status badges */
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+           padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .s-draft { color: var(--amber); background: var(--amber-soft); }
+  .s-filed { color: var(--blue); background: var(--blue-soft); }
+  .s-hearing { color: var(--violet); background: var(--violet-soft); }
+  .s-done { color: var(--green); background: var(--green-soft); }
+  .s-closed { color: var(--muted); background: var(--surface-2); }
+
+  /* ---------- home ---------- */
+  .capture { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; margin-top: 8px;
+             border: 0; border-radius: 20px; padding: 22px 20px; background: var(--accent); color: var(--accent-ink);
+             box-shadow: 0 10px 30px -10px rgb(194 65 12 / .55); transition: transform .06s; }
+  .capture:active { transform: scale(.985); }
+  .capture .ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                   background: rgb(255 255 255 / .18); }
+  .capture .ring .i { width: 30px; height: 30px; }
+  .capture b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+  .capture span { font-size: 14px; opacity: .9; }
+  .safety { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted);
+            font-size: 13px; margin: 12px 0 4px; }
+  .safety .i { width: 15px; height: 15px; }
+
+  .list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow); overflow: hidden; margin-top: 12px; }
+  .item { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 14px;
+          border: 0; border-top: 1px solid var(--line); background: none; }
+  .item:first-child { border-top: 0; }
+  .item:active { background: var(--surface-2); }
+  .thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2);
+           display: grid; place-items: center; color: var(--muted); }
+  .item .body { flex: 1; min-width: 0; }
+  .item .t { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .t.plate { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .04em; }
+  .item .s { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  .item .next { font-size: 12px; color: var(--ink-2); }
+  .item > .i { color: var(--muted); width: 18px; height: 18px; }
+  .flag { font-size: 12px; font-weight: 600; color: var(--red); }
+
+  .empty { text-align: center; padding: 28px 20px 24px; }
+  .empty h3 { margin: 0 0 4px; font-size: 17px; }
+  .how { display: grid; gap: 14px; text-align: left; margin: 20px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .how li { display: flex; gap: 12px; align-items: flex-start; counter-increment: s; font-size: 14px; color: var(--ink-2); }
+  .how li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid;
+                    place-items: center; font-size: 13px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+  .how b { color: var(--ink); display: block; }
+  .foot { display: flex; justify-content: center; gap: 4px; margin: 18px 0 4px; flex-wrap: wrap; }
+  .fine { text-align: center; color: var(--muted); font-size: 12px; margin: 4px 12px 32px; }
+
+  /* ---------- report ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 16px; }
+  .step { border: 0; background: none; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center;
+          gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--line); }
+  .step .dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px;
+               font-weight: 700; background: var(--surface-2); color: var(--muted); }
+  .step .dot .i { width: 14px; height: 14px; stroke-width: 3; }
+  .step.done .dot { background: var(--green-soft); color: var(--green); }
+  .step[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .step[aria-selected="true"] .dot { background: var(--accent); color: var(--accent-ink); }
+
+  .photos { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .photos::-webkit-scrollbar { display: none; }
+  .ph { position: relative; flex: none; width: 104px; height: 104px; border-radius: 12px; overflow: hidden;
+        border: 0; padding: 0; background: var(--surface-2); }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph.add { border: 1.5px dashed var(--line); background: none; color: var(--muted); display: flex;
+            flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gps { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .gps .i { width: 15px; height: 15px; }
+
+  .plate-in { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 20px; font-weight: 600;
+              letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+  .plate-in::placeholder { letter-spacing: .06em; font-weight: 400; font-size: 16px; }
+
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .todo li { display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; }
+  .todo .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
+               font-weight: 700; background: var(--surface-2); color: var(--ink-2); }
+  .todo .num.done { background: var(--green-soft); color: var(--green); }
+  .todo .num .i { width: 15px; height: 15px; stroke-width: 3; }
+  .todo b { display: block; font-size: 15px; margin-top: 3px; }
+  .todo p { margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+  #complaint { min-height: 220px; font-size: 14px; }
+  .linkbtn { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 13px; }
+
+  .radios { display: grid; gap: 0; }
+  .radio { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; background: none;
+           padding: 12px 2px; border-top: 1px solid var(--line); }
+  .radio:first-child { border-top: 0; }
+  .radio .o { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+  .radio[aria-checked="true"] .o { border-color: var(--accent); }
+  .radio[aria-checked="true"] .o::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .radio b { display: block; font-size: 15px; font-weight: 600; }
+  .radio span { font-size: 13px; color: var(--muted); }
+  .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-weight: 600; text-align: right; }
+
+  .actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 90%, transparent);
+               backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+               padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+  #edit { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* viewer + toast */
+  .viewer { position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / .94); display: flex; flex-direction: column;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .viewer .vbar { display: flex; gap: 10px; padding: 12px 16px; }
+  .viewer .btn { flex: 1; background: rgb(255 255 255 / .12); border-color: transparent; color: #fff; }
+  .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 40;
+           transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+           background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; padding: 10px 16px;
+           border-radius: 99px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast .i { width: 16px; height: 16px; }
 </style>
 </head>
 <body>
-<main>
 
-<!-- ===== Home ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<!-- ================= HOME ================= -->
 <section id="home">
-  <header>
-    <h1>Hustler Report</h1>
-    <span id="net" class="net"></span>
-  </header>
-  <button id="snapBtn" class="snap">📷 Snap<small>Photo, time and location in one tap</small></button>
-  <p class="hint">Stay back. Don't argue. Add the details later.</p>
-  <div class="row"><button id="noPhotoBtn" class="link" style="text-align:center">Report without a photo</button></div>
+  <div class="appbar"><div class="wrap">
+    <div class="brand">
+      <img src="icon-192.png" alt="">
+      <div><h1>Hustler Report</h1><p>JFK and LaGuardia</p></div>
+    </div>
+    <span id="net" class="net">Offline</span>
+  </div></div>
 
-  <div class="card">
-    <h2>My reports (<span id="count">0</span>)</h2>
-    <div id="list"></div>
+  <div class="wrap">
+    <button id="snapBtn" class="capture">
+      <span class="ring"><svg class="i"><use href="#i-camera"/></svg></span>
+      <span><b>Snap a hustler</b><span>Saves the photo, time and location at once</span></span>
+    </button>
+    <button id="noPhotoBtn" class="btn block" style="margin-top:10px">
+      <svg class="i"><use href="#i-plus"/></svg>Start a report without a photo
+    </button>
+    <p class="safety"><svg class="i"><use href="#i-shield"/></svg>Keep your distance. Never confront a driver.</p>
+
+    <div class="section-h"><h2>Reports</h2></div>
+    <div id="filters" class="seg hidden" role="group" aria-label="Filter reports">
+      <button data-filter="all" aria-pressed="true">All<span class="n" id="nAll"></span></button>
+      <button data-filter="open" aria-pressed="false">To file<span class="n" id="nOpen"></span></button>
+      <button data-filter="filed" aria-pressed="false">Filed<span class="n" id="nFiled"></span></button>
+    </div>
+    <div id="list" class="list"></div>
+
+    <div class="foot">
+      <button id="installBtn" class="btn ghost sm hidden">Add to home screen</button>
+      <button id="exportCsv" class="btn ghost sm hidden">Export CSV</button>
+    </div>
+    <div id="iosHint" class="callout info hidden" style="margin:0 0 12px">
+      <svg class="i"><use href="#i-info"/></svg>
+      <div><b>Install it on your iPhone</b>Tap Share, then Add to Home Screen. Installed, it opens offline and Safari won't clear your reports.</div>
+    </div>
+    <p class="fine">Reports stay on this phone. Only the plate lookup goes to NYC Open Data.</p>
   </div>
-  <div class="row">
-    <button id="exportCsv">Export CSV</button>
-    <button id="installBtn" class="hidden">Add to home screen</button>
-  </div>
-  <p class="muted" style="margin-top:12px">Everything stays on this phone. Nothing is sent anywhere
-    except the plate lookup to NYC Open Data, until you file the complaint yourself.</p>
-  <p id="iosHint" class="muted hidden">To install on iPhone: tap Share, then <b>Add to Home Screen</b>.</p>
 </section>
 
-<!-- ===== Edit one report ===== -->
+<!-- ================= REPORT ================= -->
 <section id="edit" class="hidden">
-  <div class="topbar">
-    <button id="backBtn" class="link">‹ All reports</button>
-    <span id="savedNote" class="saved"></span>
-  </div>
+  <div class="appbar"><div class="wrap">
+    <button id="backBtn" class="iconbtn" aria-label="All reports"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="bar-title"><b id="barTitle">Report</b><span id="barSub"></span></div>
+    <span id="savedNote" class="saved"><svg class="i"><use href="#i-check"/></svg>Saved</span>
+  </div></div>
 
-  <div class="card">
-    <h2>Photos</h2>
-    <div id="photos" class="photos"></div>
-    <button id="addPhotoBtn" style="width:100%;margin-top:10px">Add photo</button>
-    <p class="muted">Full-size originals are kept. Tap Save to put one in your camera roll.</p>
-  </div>
-
-  <div class="card">
-    <h2>Where and when</h2>
-    <div class="row">
-      <div><label for="airport">Airport</label>
-        <select id="airport" data-f="airport"><option>JFK</option><option>LGA</option></select></div>
-      <div><label for="terminal">Terminal</label><select id="terminal" data-f="terminal"></select></div>
+  <div class="wrap">
+    <div class="steps" role="tablist">
+      <button class="step" role="tab" data-pane="details"><span class="dot">1</span>Details</button>
+      <button class="step" role="tab" data-pane="file"><span class="dot">2</span>File</button>
+      <button class="step" role="tab" data-pane="track"><span class="dot">3</span>Track</button>
     </div>
-    <label for="spot">Exact spot</label>
-    <input id="spot" data-f="spot" placeholder="e.g. arrivals hall by baggage claim 3">
-    <label for="when">Time</label>
-    <input id="when" data-f="when" type="datetime-local">
-    <div id="geoNote" class="status muted"></div>
-  </div>
 
-  <div class="card">
-    <h2>Vehicle</h2>
-    <label for="plate">Plate number</label>
-    <div class="row">
-      <input id="plate" data-f="plate" placeholder="e.g. T123456C" autocapitalize="characters" autocomplete="off" style="flex:2">
-      <button id="checkPlate">Check TLC</button>
-    </div>
-    <div id="plateStatus" class="status"></div>
-    <div class="row">
-      <div><label for="color">Color</label><input id="color" data-f="color" placeholder="black"></div>
-      <div><label for="make">Make / model</label><input id="make" data-f="make" placeholder="Toyota Camry"></div>
-    </div>
-  </div>
-
-  <div class="card checks" id="behaviors">
-    <h2>What happened</h2>
-    <label><input type="checkbox" value="Driver approached travelers inside the terminal offering rides"> Approached people inside the terminal</label>
-    <label><input type="checkbox" value="Driver called out offers such as &quot;Taxi? Need a ride?&quot;"> Called out "Taxi? Need a ride?"</label>
-    <label><input type="checkbox" value="Driver solicited passengers away from the official taxi stand"> Solicited away from the taxi line</label>
-    <label><input type="checkbox" value="Vehicle had no visible TLC markings or plates"> No TLC markings on the car</label>
-    <label><input type="checkbox" value="Driver was soliciting me directly"> Solicited me directly</label>
-    <label for="fare">Flat fare quoted (optional)</label>
-    <input id="fare" data-f="fare" inputmode="decimal" placeholder="$">
-    <label for="desc">Description of the driver and anything else</label>
-    <textarea id="desc" data-f="desc" placeholder="Height, clothing, what they said, how many others were working with them"></textarea>
-  </div>
-
-  <div class="card">
-    <h2>File it</h2>
-    <button id="build" class="primary" style="width:100%">Write my complaint</button>
-    <div id="fileBox" class="hidden">
-      <label for="complaint">Complaint text (edit if needed)</label>
-      <textarea id="complaint" data-f="text"></textarea>
-      <div class="row" style="margin-top:8px">
-        <button id="copy">Copy text</button>
-        <button id="open311">Open 311</button>
+    <!-- ---- Details ---- -->
+    <div id="pane-details" class="pane">
+      <div class="card">
+        <div class="card-h"><svg class="i"><use href="#i-camera"/></svg>Photos<small id="photoCount"></small></div>
+        <div id="photos" class="photos"></div>
       </div>
-      <p class="muted" style="margin-top:10px">Online: choose the For-Hire Vehicle / taxi complaint and
-        paste this in. Or call 311 and read it out.
-        <a href="https://www.nyc.gov/illegalrides" target="_blank" rel="noopener">TLC: illegal rides</a></p>
-      <ol class="steps muted">
-        <li><b>Give a daytime phone number.</b> TLC calls to confirm. Miss it for 14 days and the complaint is closed.</li>
-        <li><b>Expect a hearing.</b> If you can't testify, TLC can't act.</li>
-        <li><b>Save the 311 service request number</b> below.</li>
-      </ol>
-      <p class="muted">Of 551 JFK/LGA hustler complaints in 311 since 2020, about 20% died at steps 1 and 2.</p>
+
+      <div class="card">
+        <div class="card-h"><svg class="i"><use href="#i-pin"/></svg>Where and when</div>
+        <div id="airportSeg" class="seg" role="group" aria-label="Airport">
+          <button data-airport="JFK" aria-pressed="false">JFK</button>
+          <button data-airport="LGA" aria-pressed="false">LaGuardia</button>
+        </div>
+        <label class="f">Terminal</label>
+        <div id="terminals" class="chips"></div>
+        <label class="f" for="spot">Exact spot <span class="muted">(optional)</span></label>
+        <input id="spot" data-f="spot" class="input" placeholder="Arrivals hall, by baggage claim 3">
+        <label class="f" for="when">Time</label>
+        <input id="when" data-f="when" class="input" type="datetime-local">
+        <div id="gpsNote" class="gps"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><svg class="i"><use href="#i-car"/></svg>Vehicle</div>
+        <label class="f" for="plate">Plate number</label>
+        <div class="row">
+          <input id="plate" data-f="plate" class="input plate-in" placeholder="T123456C" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:2">
+          <button id="checkPlate" class="btn" style="flex:1"><svg class="i"><use href="#i-search"/></svg>Check</button>
+        </div>
+        <div id="plateStatus"></div>
+        <div class="row">
+          <div><label class="f" for="color">Color</label><input id="color" data-f="color" class="input" placeholder="Black"></div>
+          <div><label class="f" for="make">Make and model</label><input id="make" data-f="make" class="input" placeholder="Toyota Camry"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><svg class="i"><use href="#i-chat"/></svg>What happened<small>Tap all that apply</small></div>
+        <div id="behaviors" class="chips"></div>
+        <label class="f" for="fare">Flat fare they quoted <span class="muted">(optional)</span></label>
+        <input id="fare" data-f="fare" class="input" inputmode="decimal" placeholder="$120">
+        <label class="f" for="desc">Anything else <span class="muted">(optional)</span></label>
+        <textarea id="desc" data-f="desc" class="input" placeholder="What the driver looked like, what they said, whether others were working with them"></textarea>
+      </div>
+    </div>
+
+    <!-- ---- File ---- -->
+    <div id="pane-file" class="pane hidden">
+      <div class="card">
+        <div class="card-h"><svg class="i"><use href="#i-doc"/></svg>Your complaint<small><button id="regen" class="linkbtn hidden">Update from details</button></small></div>
+        <textarea id="complaint" data-f="text" class="input"></textarea>
+        <p class="muted" style="margin:8px 0 0">Written from your details. Edit anything before you send it.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h">File it with 311</div>
+        <ol class="todo">
+          <li><span class="num" id="n1">1</span><div><b>Copy the complaint</b><p>It goes to your clipboard, ready to paste.</p>
+            <button id="copy" class="btn sm"><svg class="i"><use href="#i-copy"/></svg>Copy text</button></div></li>
+          <li><span class="num" id="n2">2</span><div><b>Open 311 and paste it in</b><p>Pick a taxi or for-hire vehicle complaint. You can also call 311 and read it out.</p>
+            <button id="open311" class="btn sm"><svg class="i"><use href="#i-ext"/></svg>Open 311</button></div></li>
+          <li><span class="num" id="n3">3</span><div><b>Add the service request number</b><p>311 gives you one when you submit. It's how you track the outcome.</p>
+            <input id="sr" data-f="sr" class="input" inputmode="numeric" placeholder="311-12345678"></div></li>
+        </ol>
+      </div>
+
+      <div class="callout warn">
+        <svg class="i"><use href="#i-alert"/></svg>
+        <div><b>Most complaints die after filing</b>Give a daytime phone number and answer TLC's call within 14 days.
+          Expect to be asked to testify at a hearing. Of 551 JFK and LGA hustler complaints since 2020, about 1 in 5
+          was dropped for one of those two reasons. <a href="https://www.nyc.gov/illegalrides" target="_blank" rel="noopener" style="color:inherit">TLC's illegal rides page</a></div>
+      </div>
+    </div>
+
+    <!-- ---- Track ---- -->
+    <div id="pane-track" class="pane hidden">
+      <div class="card">
+        <div class="card-h">Where it stands</div>
+        <div id="statusList" class="radios" role="radiogroup"></div>
+      </div>
+      <div class="card">
+        <div class="kv"><span>311 service request</span><span id="srShow"></span></div>
+        <div class="kv"><span>Plate</span><span id="plateShow"></span></div>
+        <div class="kv"><span>Photos</span><span id="photosShow"></span></div>
+      </div>
+      <button id="deleteBtn" class="btn block ghost danger"><svg class="i"><use href="#i-trash"/></svg>Delete report</button>
     </div>
   </div>
 
-  <div class="card">
-    <h2>Tracking</h2>
-    <div class="row">
-      <div><label for="status">Status</label><select id="status" data-f="status"></select></div>
-      <div><label for="sr">311 SR number</label><input id="sr" data-f="sr" inputmode="numeric"></div>
-    </div>
-  </div>
-  <button id="deleteBtn" class="danger" style="width:100%">Delete this report</button>
+  <div class="actionbar"><div class="wrap">
+    <button id="primaryAction" class="btn primary block"></button>
+  </div></div>
 </section>
 
-</main>
+<!-- photo viewer -->
+<div id="viewer" class="viewer hidden" role="dialog" aria-label="Photo">
+  <img id="viewerImg" alt="">
+  <div class="vbar">
+    <button id="viewerSave" class="btn"><svg class="i"><use href="#i-save"/></svg>Save to phone</button>
+    <button id="viewerClose" class="btn"><svg class="i"><use href="#i-x"/></svg>Close</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"><svg class="i"><use href="#i-check"/></svg><span></span></div>
 
-<!-- Hidden camera inputs: one for new reports, one for adding to the open report -->
 <input id="camNew" type="file" accept="image/*" capture="environment" class="hidden">
 <input id="camAdd" type="file" accept="image/*" capture="environment" class="hidden">
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const icon = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
 
 // Terminals as of 2026. JFK T1 is the New Terminal One (phased opening).
 const TERMINALS = {
@@ -209,10 +439,28 @@ const TERMINALS = {
 };
 // Same boxes as analysis/fetch_311.py
 const BOXES = { JFK: [40.620, 40.665, -73.830, -73.745], LGA: [40.763, 40.787, -73.890, -73.855] };
-const STATUSES = ["Draft", "Filed", "TLC called me", "Hearing scheduled", "Driver fined", "Closed, no action"];
+
+// [chip label, sentence used in the complaint]
+const BEHAVIORS = [
+  ["Approached people inside", "Driver approached travelers inside the terminal offering rides"],
+  ["“Taxi? Need a ride?”", "Driver called out offers such as \"Taxi? Need a ride?\""],
+  ["Away from the taxi line", "Driver solicited passengers away from the official taxi stand"],
+  ["No TLC markings", "Vehicle had no visible TLC markings or plates"],
+  ["Solicited me directly", "Driver was soliciting me directly"],
+  ["Working with others", "Driver appeared to be working with other solicitors"],
+];
+
+const STATUSES = [
+  ["Draft", "Not filed yet", "s-draft"],
+  ["Filed", "Sent to 311. TLC should call within 30 days", "s-filed"],
+  ["TLC called me", "Call back within 14 days or it's closed", "s-filed"],
+  ["Hearing scheduled", "You'll be asked to testify", "s-hearing"],
+  ["Driver fined", "The driver pled guilty or was found liable", "s-done"],
+  ["Closed, no action", "TLC closed it without a penalty", "s-closed"],
+];
+const statusClass = s => (STATUSES.find(x => x[0] === s) || STATUSES[0])[2];
 
 /* ---------------- storage (IndexedDB) ---------------- */
-// reports: one record per sighting. photos: full-size blobs, keyed by id, linked by reportId.
 let dbp;
 function db() {
   return dbp ??= new Promise((res, rej) => {
@@ -245,25 +493,33 @@ async function deleteReport(id) {
   await tx("photos", "readwrite", s => ps.forEach(p => s.delete(p.id)));
   await tx("reports", "readwrite", s => s.delete(id));
 }
-
-// Ask the browser not to evict our data under storage pressure.
 navigator.storage?.persist?.();
 
 /* ---------------- location ---------------- */
-// Keep a warm GPS fix so Snap doesn't wait for one.
 let lastFix = null;
+const toFix = p => ({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5),
+                      acc: Math.round(p.coords.accuracy), t: Date.now() });
 function airportFor(c) {
   if (!c) return null;
   const hit = Object.entries(BOXES).find(([, b]) => c.lat >= b[0] && c.lat <= b[1] && c.lon >= b[2] && c.lon <= b[3]);
   return hit ? hit[0] : null;
 }
-if (navigator.geolocation) {
-  navigator.geolocation.watchPosition(p => {
-    lastFix = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5),
-                acc: Math.round(p.coords.accuracy), t: Date.now() };
-  }, () => {}, { enableHighAccuracy: true, maximumAge: 30000 });
-}
+navigator.geolocation?.watchPosition(p => { lastFix = toFix(p); }, () => {},
+  { enableHighAccuracy: true, maximumAge: 30000 });
 const freshFix = () => (lastFix && Date.now() - lastFix.t < 120000 ? { ...lastFix } : null);
+
+// If Snap happened before GPS warmed up, fill the location in when it arrives.
+function backfillLocation(id) {
+  navigator.geolocation?.getCurrentPosition(async p => {
+    const r = await getReport(id);
+    if (!r || r.coords) return;
+    r.coords = toFix(p);
+    const ap = airportFor(r.coords);
+    if (ap && ap !== r.airport) { r.airport = ap; r.terminal = TERMINALS[ap][0]; }
+    await putReport(r);
+    if (current?.id === id) { current = r; renderDetails(); }
+  }, () => {}, { enableHighAccuracy: true, timeout: 15000 });
+}
 
 /* ---------------- reports ---------------- */
 function localNow() {
@@ -276,10 +532,9 @@ function newReport() {
   return {
     id: Date.now(), when: localNow(), coords, airport, terminal: TERMINALS[airport][0],
     spot: "", plate: "", plateResult: null, plateLicensed: null, color: "", make: "",
-    behaviors: [], fare: "", desc: "", text: "", status: "Draft", sr: "", thumb: null, photoCount: 0,
+    behaviors: [], fare: "", desc: "", text: "", textAuto: "", status: "Draft", sr: "", thumb: null, photoCount: 0,
   };
 }
-
 async function thumbnail(blob) {
   const bmp = await createImageBitmap(blob);
   const s = 240 / Math.max(bmp.width, bmp.height);
@@ -295,7 +550,6 @@ async function attachPhoto(report, file) {
   await putReport(report);
 }
 
-// Snap: open the camera; the report is created only once a photo comes back.
 $("snapBtn").onclick = () => $("camNew").click();
 $("camNew").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -303,18 +557,22 @@ $("camNew").onchange = async e => {
   const r = newReport();
   await putReport(r);
   await attachPhoto(r, f);
+  if (!r.coords) backfillLocation(r.id);
+  openReport(r.id);
+  toast("Saved. Add details when you're clear.");
+};
+$("noPhotoBtn").onclick = async () => {
+  const r = newReport(); await putReport(r);
+  if (!r.coords) backfillLocation(r.id);
   openReport(r.id);
 };
-$("noPhotoBtn").onclick = async () => { const r = newReport(); await putReport(r); openReport(r.id); };
 
 /* ---------------- plate lookup ---------------- */
-// TLC registries on NYC Open Data. The FHV list is active vehicles only.
 const REGISTRIES = [
-  ["Yellow taxi (medallion)", "https://data.cityofnewyork.us/resource/rhe8-mgbb.json", "name"],
+  ["Yellow taxi", "https://data.cityofnewyork.us/resource/rhe8-mgbb.json", "name"],
   ["For-hire vehicle", "https://data.cityofnewyork.us/resource/8wbx-tsch.json", "name,base_name"],
 ];
 const cleanPlate = p => String(p).toUpperCase().replace(/[^A-Z0-9]/g, "");
-
 async function lookupPlate(plate) {
   const hits = [];
   for (const [label, url, fields] of REGISTRIES) {
@@ -322,7 +580,7 @@ async function lookupPlate(plate) {
     const res = await fetch(`${url}?${q}`);
     if (!res.ok) throw new Error(res.status);
     const rows = await res.json();
-    if (rows.length) hits.push(`${label}: ${(rows[0].base_name || rows[0].name || "listed").replace(/\.+$/, "")}`);
+    if (rows.length) hits.push(`${label}, ${(rows[0].base_name || rows[0].name || "listed").replace(/\.+$/, "")}`);
   }
   return hits.length
     ? { licensed: true, text: "TLC-licensed: " + hits.join("; ") }
@@ -334,92 +592,139 @@ async function checkReportPlate(r) {
   r.plateResult = out.text; r.plateLicensed = out.licensed; r.plateChecked = r.plate;
   await putReport(r);
 }
-// Offline sightings: check queued plates as soon as we're back online.
 async function checkQueued() {
   if (!navigator.onLine) return;
   for (const r of await allReports()) {
     if (r.plate && r.plateChecked !== r.plate) { try { await checkReportPlate(r); } catch { return; } }
   }
   renderList();
-  if (current) { current = await getReport(current.id); showPlateStatus(); }
+  if (current) { const fresh = await getReport(current.id); if (fresh) { current.plateResult = fresh.plateResult; current.plateLicensed = fresh.plateLicensed; current.plateChecked = fresh.plateChecked; showPlateStatus(); } }
 }
 
 /* ---------------- home ---------------- */
+let filter = "all";
+function nextStep(r) {
+  if (r.status === "Draft") return !r.plate ? "Add the plate" : !r.behaviors.length ? "Add what happened" : "Ready to file";
+  return { "Filed": "Waiting on TLC", "TLC called me": "Call TLC back", "Hearing scheduled": "Attend the hearing",
+           "Driver fined": "Resolved", "Closed, no action": "Closed" }[r.status] || "";
+}
+const fmtWhen = w => w ? new Date(w).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
 async function renderList() {
-  const list = await allReports();
-  $("count").textContent = list.length;
-  $("list").innerHTML = list.length ? list.map(r => {
-    const title = r.plate ? `${r.airport} ${r.terminal} · ${r.plate}` : `${r.airport} · needs details`;
-    const when = r.when ? new Date(r.when).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
-    const plate = r.plateLicensed === false ? `<span class="pill bad">Not in TLC registry</span>`
-                : r.plateLicensed ? `<span class="pill">TLC-licensed</span>`
-                : r.plate && !navigator.onLine ? `<span class="pill">Plate check queued</span>` : "";
-    return `<div class="item" data-id="${r.id}">
-      ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<div class="noimg"></div>`}
-      <div class="body"><b>${esc(title)}</b><span class="muted">${esc(when)}</span><br>
-        <span class="pill ${r.status === "Draft" ? "draft" : ""}">${esc(r.status)}</span>${plate}
-        ${r.photoCount > 1 ? `<span class="pill">${r.photoCount} photos</span>` : ""}</div>
-    </div>`;
-  }).join("") : `<p class="muted">No reports yet. Tap Snap when you see one.</p>`;
+  const all = await allReports();
+  const open = all.filter(r => r.status === "Draft");
+  $("nAll").textContent = all.length; $("nOpen").textContent = open.length; $("nFiled").textContent = all.length - open.length;
+  $("filters").classList.toggle("hidden", all.length < 2);
+  $("exportCsv").classList.toggle("hidden", !all.length);
+  const shown = filter === "open" ? open : filter === "filed" ? all.filter(r => r.status !== "Draft") : all;
+
+  if (!all.length) {
+    $("list").innerHTML = `<div class="empty">
+      <h3>No reports yet</h3><p class="muted" style="margin:0">Here's how it works.</p>
+      <ol class="how">
+        <li><div><b>Snap</b>One tap saves a photo with the time and your location. Takes two seconds.</div></li>
+        <li><div><b>Add details</b>Plate, terminal, what they said. Do it once you're clear of the curb.</div></li>
+        <li><div><b>File with 311</b>The app writes the complaint. You paste it in and track what TLC does.</div></li>
+      </ol></div>`;
+    return;
+  }
+  $("list").innerHTML = shown.length ? shown.map(r => `
+    <button class="item" data-id="${r.id}">
+      ${r.thumb ? `<img class="thumb" src="${r.thumb}" alt="">` : `<span class="thumb">${icon("car")}</span>`}
+      <span class="body">
+        <span class="t ${r.plate ? "plate" : ""}">${esc(r.plate || "No plate yet")}</span>
+        <span class="s">${esc(r.airport)} · ${esc(r.terminal)} · ${esc(fmtWhen(r.when))}</span>
+        <span class="meta"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span>
+          <span class="next">${esc(nextStep(r))}</span>
+          ${r.plateLicensed === false && r.plateChecked === r.plate ? `<span class="flag">· Not in TLC registry</span>` : ""}</span>
+      </span>${icon("next")}
+    </button>`).join("")
+    : `<div class="empty"><p class="muted" style="margin:0">Nothing here.</p></div>`;
 }
 $("list").onclick = e => { const it = e.target.closest(".item"); if (it) openReport(+it.dataset.id); };
+$("filters").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.filter;
+  $("filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderList();
+};
 
-/* ---------------- edit view ---------------- */
-let current = null, photoURLs = [];
+/* ---------------- report screen ---------------- */
+let current = null, pane = "details", photos = [], photoURLs = [];
 
-function fillTerminals(airport, selected) {
-  $("terminal").innerHTML = TERMINALS[airport].map(t => `<option ${t === selected ? "selected" : ""}>${esc(t)}</option>`).join("");
-}
-$("status").innerHTML = STATUSES.map(s => `<option>${esc(s)}</option>`).join("");
-
-async function openReport(id, push = true) {
+async function openReport(id, push = true, startPane) {
   current = await getReport(id);
   if (!current) return showHome();
   if (push) history.pushState({ id }, "", `#r${id}`);
-  const r = current;
-  $("airport").value = r.airport; fillTerminals(r.airport, r.terminal);
-  for (const el of document.querySelectorAll("#edit [data-f]")) {
-    if (el.id !== "airport" && el.id !== "terminal") el.value = r[el.dataset.f] ?? "";
-  }
-  document.querySelectorAll("#behaviors input[type=checkbox]").forEach(c => c.checked = r.behaviors.includes(c.value));
-  $("fileBox").classList.toggle("hidden", !r.text);
-  $("geoNote").textContent = r.coords
-    ? `GPS: ${r.coords.lat}, ${r.coords.lon} (±${r.coords.acc ?? "?"} m)${airportFor(r.coords) ? "" : ". Not inside JFK or LGA."}`
-    : "No GPS fix was saved with this report.";
-  $("savedNote").textContent = "";
-  showPlateStatus();
+  for (const el of document.querySelectorAll("#edit [data-f]")) el.value = current[el.dataset.f] ?? "";
+  $("savedNote").classList.remove("show");
+  renderDetails();
   await renderPhotos();
   $("home").classList.add("hidden"); $("edit").classList.remove("hidden");
-  scrollTo(0, 0);
+  showPane(startPane || (current.status === "Draft" ? "details" : "track"));
+}
+
+function renderHeader() {
+  $("barTitle").textContent = current.plate || "New report";
+  $("barSub").textContent = `${current.airport} · ${fmtWhen(current.when)}`;
+}
+
+function renderDetails() {
+  const r = current;
+  renderHeader();
+  $("airportSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.airport === r.airport));
+  $("terminals").innerHTML = TERMINALS[r.airport].map(t =>
+    `<button class="chip" data-terminal="${esc(t)}" aria-pressed="${t === r.terminal}">${esc(t)}</button>`).join("");
+  $("behaviors").innerHTML = BEHAVIORS.map(([label, sentence]) =>
+    `<button class="chip" data-b="${esc(sentence)}" aria-pressed="${r.behaviors.includes(sentence)}">${icon("check")}${esc(label)}</button>`).join("");
+  $("gpsNote").innerHTML = r.coords
+    ? `${icon("pin")}Location saved${airportFor(r.coords) ? "" : ", outside JFK and LGA"} · ±${r.coords.acc ?? "?"} m`
+    : `${icon("pin")}No location saved. Turn on location for this site to add it automatically.`;
+  showPlateStatus();
 }
 
 function showPlateStatus() {
   const r = current, el = $("plateStatus");
-  if (!r.plate) { el.textContent = ""; return; }
+  let cls, ic, title, body;
+  if (!r.plate) { el.innerHTML = ""; return; }
   if (r.plateChecked !== r.plate) {
-    el.className = "status muted";
-    el.textContent = navigator.onLine ? "Not checked yet." : "Offline. It'll be checked when you're back online.";
+    cls = ""; ic = "info";
+    title = navigator.onLine ? "Not checked yet" : "You're offline";
+    body = navigator.onLine ? "Tap Check to look it up in TLC's registries." : "It'll be checked automatically when you're back online.";
   } else if (r.plateLicensed) {
-    el.className = "status warn";
-    el.textContent = r.plateResult + ". Licensed drivers still can't solicit outside the taxi line, so report it.";
+    cls = "warn"; ic = "alert"; title = r.plateResult.replace("TLC-licensed: ", "Licensed: ");
+    body = "TLC-licensed drivers still can't solicit outside the taxi line. Report it.";
   } else {
-    el.className = "status bad";
-    el.textContent = r.plateResult + ". Likely unlicensed. Double-check the plate.";
+    cls = "bad"; ic = "alert"; title = "Not in TLC's registries";
+    body = "Likely an unlicensed car. Double-check you read the plate right.";
   }
+  el.innerHTML = `<div class="callout ${cls}">${icon(ic)}<div><b>${esc(title)}</b>${esc(body)}</div></div>`;
 }
 
 async function renderPhotos() {
   photoURLs.forEach(URL.revokeObjectURL);
-  const ps = (await reportPhotos(current.id)).sort((a, b) => a.t - b.t);
-  photoURLs = ps.map(p => URL.createObjectURL(p.blob));
-  $("photos").innerHTML = ps.length ? ps.map((p, i) => `<div class="photo">
-      <a href="${photoURLs[i]}" target="_blank" rel="noopener"><img src="${photoURLs[i]}" alt="photo ${i + 1}"></a>
-      <button data-save="${i}">Save</button></div>`).join("")
-    : `<p class="muted" style="grid-column:1/-1;margin:0">No photos.</p>`;
-  $("photos").onclick = e => { const i = e.target.dataset.save; if (i != null) savePhoto(ps[+i], +i); };
+  photos = (await reportPhotos(current.id)).sort((a, b) => a.t - b.t);
+  photoURLs = photos.map(p => URL.createObjectURL(p.blob));
+  $("photos").innerHTML = photos.map((p, i) =>
+    `<button class="ph" data-i="${i}" aria-label="View photo ${i + 1}"><img src="${photoURLs[i]}" alt=""></button>`).join("")
+    + `<button class="ph add" id="addPhoto">${icon("plus")}Add photo</button>`;
+  $("photoCount").textContent = photos.length ? `${photos.length} saved, full size` : "";
 }
+$("photos").onclick = e => {
+  if (e.target.closest("#addPhoto")) return $("camAdd").click();
+  const b = e.target.closest(".ph[data-i]"); if (b) openViewer(+b.dataset.i);
+};
+$("camAdd").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || !current) return;
+  await attachPhoto(current, f); await renderPhotos(); toast("Photo added");
+};
 
-// Save the full-size original. On phones the share sheet has "Save Image"; elsewhere download.
+// viewer
+let viewing = 0;
+function openViewer(i) { viewing = i; $("viewerImg").src = photoURLs[i]; $("viewer").classList.remove("hidden"); }
+$("viewerClose").onclick = () => $("viewer").classList.add("hidden");
+$("viewerSave").onclick = () => savePhoto(photos[viewing], viewing);
 async function savePhoto(p, i) {
   const stamp = (current.when || "").replace(/[-:]/g, "").replace("T", "_");
   const ext = (p.blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
@@ -430,45 +735,65 @@ async function savePhoto(p, i) {
   }
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: name });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Photo downloaded");
 }
 
-$("addPhotoBtn").onclick = () => $("camAdd").click();
-$("camAdd").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = "";
-  if (!f || !current) return;
-  await attachPhoto(current, f);
-  await renderPhotos();
+// selections
+$("airportSeg").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.airport === current.airport) return;
+  current.airport = b.dataset.airport; current.terminal = TERMINALS[current.airport][0];
+  renderDetails(); scheduleSave();
+};
+$("terminals").onclick = e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  current.terminal = b.dataset.terminal;
+  $("terminals").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+  scheduleSave();
+};
+$("behaviors").onclick = e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  current.behaviors = [...$("behaviors").querySelectorAll('.chip[aria-pressed="true"]')].map(c => c.dataset.b);
+  scheduleSave();
 };
 
-// Autosave every field as you type.
-let saveTimer;
+// text fields autosave
+let saveTimer, savedTimer;
 function scheduleSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => { await putReport(current); $("savedNote").textContent = "Saved"; }, 300);
+  saveTimer = setTimeout(async () => {
+    await putReport(current);
+    $("savedNote").classList.add("show");
+    clearTimeout(savedTimer); savedTimer = setTimeout(() => $("savedNote").classList.remove("show"), 1500);
+  }, 300);
 }
 $("edit").addEventListener("input", e => {
-  if (!current) return;
-  const f = e.target.dataset.f;
-  if (f) current[f] = f === "plate" ? cleanPlate(e.target.value) : e.target.value;
-  if (f === "plate") showPlateStatus();
-  if (e.target.type === "checkbox") {
-    current.behaviors = [...document.querySelectorAll("#behaviors input[type=checkbox]:checked")].map(c => c.value);
-  }
+  const f = e.target.dataset.f; if (!f || !current) return;
+  current[f] = f === "plate" ? cleanPlate(e.target.value) : e.target.value;
+  if (f === "plate") { showPlateStatus(); renderHeader(); }
+  if (f === "when") renderHeader();
+  if (f === "sr" && current.sr.trim() && current.status === "Draft") { current.status = "Filed"; renderSteps(); }
+  if (f === "text") $("regen").classList.toggle("hidden", current.text === writeComplaint(current));
+  updateTodo();
   scheduleSave();
 });
-$("airport").addEventListener("change", () => {
-  fillTerminals(current.airport, null); current.terminal = $("terminal").value; scheduleSave();
+$("plate").addEventListener("blur", () => {
+  $("plate").value = current.plate;
+  if (current.plate.length >= 4 && current.plateChecked !== current.plate && navigator.onLine) $("checkPlate").click();
 });
-$("plate").addEventListener("blur", () => { $("plate").value = current.plate; });
-
 $("checkPlate").onclick = async () => {
-  if (!current.plate) return;
-  $("plateStatus").className = "status muted"; $("plateStatus").textContent = "Checking TLC registries...";
+  if (!current.plate) { $("plate").focus(); return; }
+  $("plateStatus").innerHTML = `<div class="callout">${icon("search")}<div><b>Checking TLC registries…</b>Yellow taxis and for-hire vehicles.</div></div>`;
   try { await checkReportPlate(current); }
-  catch { $("plateStatus").textContent = "Couldn't reach NYC Open Data. It'll retry when you're back online."; return; }
-  showPlateStatus();
+  catch {
+    $("plateStatus").innerHTML = `<div class="callout">${icon("info")}<div><b>Couldn't reach NYC Open Data</b>It'll retry when you're back online.</div></div>`;
+    return;
+  }
+  showPlateStatus(); renderList();
 };
 
+/* ---------------- complaint ---------------- */
 function writeComplaint(r) {
   const when = r.when ? new Date(r.when).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "[time]";
   const airportName = r.airport === "JFK" ? "JFK Airport" : "LaGuardia Airport";
@@ -485,35 +810,97 @@ function writeComplaint(r) {
   lines.push("", `I have ${r.photoCount ? "photos" : "notes"} of the incident and am available to confirm details and testify at a hearing.`);
   return lines.join("\n");
 }
-$("build").onclick = () => {
-  if (current.text && !confirm("Rewrite the complaint from the fields above? Your edits to the text will be replaced.")) return;
-  current.text = writeComplaint(current); $("complaint").value = current.text;
-  $("fileBox").classList.remove("hidden"); scheduleSave();
-  $("complaint").scrollIntoView({ behavior: "smooth", block: "center" });
+// Keep the text in step with the details unless the user has edited it by hand.
+function prepareComplaint() {
+  const fresh = writeComplaint(current);
+  if (!current.text || current.text === current.textAuto) { current.text = fresh; current.textAuto = fresh; scheduleSave(); }
+  $("complaint").value = current.text;
+  $("regen").classList.toggle("hidden", current.text === fresh);
+}
+$("regen").onclick = () => {
+  if (!confirm("Replace your edited text with a fresh version from the details?")) return;
+  current.text = current.textAuto = writeComplaint(current); $("complaint").value = current.text;
+  $("regen").classList.add("hidden"); scheduleSave();
 };
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("complaint").value); }
   catch { $("complaint").select(); document.execCommand("copy"); }
-  $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy text", 1500);
+  current.copied = true; updateTodo(); scheduleSave(); toast("Complaint copied");
 };
-$("open311").onclick = () => window.open("https://portal.311.nyc.gov/", "_blank", "noopener");
+$("open311").onclick = () => { current.opened311 = true; updateTodo(); scheduleSave(); window.open("https://portal.311.nyc.gov/", "_blank", "noopener"); };
+function updateTodo() {
+  const set = (id, done, n) => { $(id).className = "num" + (done ? " done" : ""); $(id).innerHTML = done ? icon("check") : n; };
+  set("n1", current.copied, 1); set("n2", current.opened311, 2); set("n3", !!current.sr?.trim(), 3);
+}
 
+/* ---------------- track ---------------- */
+function renderTrack() {
+  $("statusList").innerHTML = STATUSES.map(([s, help]) =>
+    `<button class="radio" role="radio" data-s="${esc(s)}" aria-checked="${s === current.status}">
+       <span class="o"></span><span><b>${esc(s)}</b><span>${esc(help)}</span></span></button>`).join("");
+  $("srShow").textContent = current.sr || "Not added";
+  $("plateShow").textContent = current.plate || "Not added";
+  $("photosShow").textContent = current.photoCount || 0;
+}
+$("statusList").onclick = e => {
+  const b = e.target.closest(".radio"); if (!b) return;
+  current.status = b.dataset.s; renderTrack(); renderSteps(); scheduleSave();
+};
 $("deleteBtn").onclick = async () => {
-  if (!confirm("Delete this report and its photos?")) return;
-  await deleteReport(current.id); current = null; history.back();
+  if (!confirm("Delete this report and its photos? This can't be undone.")) return;
+  await deleteReport(current.id); current = null; toast("Report deleted"); history.back();
+};
+
+/* ---------------- steps + action bar ---------------- */
+function renderSteps() {
+  const done = { details: !!(current.plate || current.behaviors.length), file: current.status !== "Draft", track: false };
+  document.querySelectorAll(".step").forEach(s => {
+    const p = s.dataset.pane, n = { details: 1, file: 2, track: 3 }[p];
+    s.setAttribute("aria-selected", p === pane);
+    s.classList.toggle("done", done[p] && p !== pane);
+    s.querySelector(".dot").innerHTML = done[p] && p !== pane ? icon("check") : n;
+  });
+  const a = $("primaryAction");
+  if (pane === "details") a.innerHTML = `Next: file it${icon("next")}`;
+  else if (pane === "file") a.innerHTML = current.status === "Draft" ? `I've filed it${icon("check")}` : `Next: track it${icon("next")}`;
+  else a.textContent = "Done";
+}
+function showPane(p) {
+  pane = p;
+  ["details", "file", "track"].forEach(x => $("pane-" + x).classList.toggle("hidden", x !== p));
+  if (p === "file") { prepareComplaint(); updateTodo(); }
+  if (p === "track") renderTrack();
+  renderSteps();
+  scrollTo(0, 0);
+}
+document.querySelector(".steps").onclick = e => { const s = e.target.closest(".step"); if (s) showPane(s.dataset.pane); };
+$("primaryAction").onclick = () => {
+  if (pane === "details") showPane("file");
+  else if (pane === "file") {
+    if (current.status === "Draft") { current.status = "Filed"; scheduleSave(); toast("Marked as filed"); }
+    showPane("track");
+  } else history.back();
 };
 
 /* ---------------- navigation ---------------- */
 async function showHome() {
   if (current) { clearTimeout(saveTimer); await putReport(current); }
   current = null;
+  $("viewer").classList.add("hidden");
   $("edit").classList.add("hidden"); $("home").classList.remove("hidden");
-  renderList();
+  renderList(); scrollTo(0, 0);
 }
 $("backBtn").onclick = () => history.state?.id ? history.back() : (history.replaceState(null, "", location.pathname), showHome());
 addEventListener("popstate", e => e.state?.id ? openReport(e.state.id, false) : showHome());
 
-/* ---------------- export ---------------- */
+/* ---------------- misc ---------------- */
+let toastTimer;
+function toast(msg) {
+  $("toast").querySelector("span").textContent = msg;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1800);
+}
+
 $("exportCsv").onclick = async () => {
   const cols = ["id", "airport", "terminal", "spot", "when", "plate", "plateResult", "color", "make", "fare",
                 "status", "sr", "lat", "lon", "photoCount", "behaviors"];
@@ -526,28 +913,22 @@ $("exportCsv").onclick = async () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 
-/* ---------------- offline + install ---------------- */
-function showNet() {
-  $("net").textContent = navigator.onLine ? "" : "Offline: saving to phone";
-  $("net").className = "net" + (navigator.onLine ? "" : " off");
-}
+function showNet() { $("net").classList.toggle("show", !navigator.onLine); if (current) showPlateStatus(); }
 addEventListener("online", () => { showNet(); checkQueued(); });
 addEventListener("offline", showNet);
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-}
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 let installPrompt;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; $("installBtn").classList.remove("hidden"); });
-$("installBtn").onclick = async () => { installPrompt?.prompt(); installPrompt = null; $("installBtn").classList.add("hidden"); };
+$("installBtn").onclick = () => { installPrompt?.prompt(); installPrompt = null; $("installBtn").classList.add("hidden"); };
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("iosHint").classList.remove("hidden");
 
-/* ---------------- one-time import from v1 (localStorage) ---------------- */
+// One-time import from the first version, which kept reports in localStorage.
 async function migrateV1() {
   const old = JSON.parse(localStorage.getItem("hustler-reports-v1") || "[]");
   for (const o of old) {
-    const r = { ...newReport(), ...o, status: o.status === "Not filed" ? "Draft" : o.status, photo: undefined, coords: o.coords };
+    const r = { ...newReport(), ...o, status: o.status === "Not filed" ? "Draft" : o.status };
     delete r.photo;
     await putReport(r);
     if (o.photo) { try { await attachPhoto(r, await (await fetch(o.photo)).blob()); } catch {} }
