@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hustler Report</title>
+<meta name="description" content="Report illegal taxi solicitation at JFK and LaGuardia.">
+<meta name="theme-color" content="#c2410c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hustler">
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1c1c1c; --muted: #6b6b6b;
+    --line: #e3e1dc; --accent: #c2410c; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121212; --card: #1d1d1d; --ink: #ececec; --muted: #9a9a9a;
+            --line: #2e2e2e; --accent: #ea580c; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+         background: var(--bg); color: var(--ink);
+         padding: env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom)); }
+  main { padding: 0 16px; max-width: 560px; margin: 0 auto; }
+  header { padding: 16px 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 22px; }
+  .net { font-size: 12px; color: var(--muted); }
+  .net.off { color: var(--warn); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 14px; margin: 12px 0; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase;
+             letter-spacing: .05em; color: var(--muted); }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+          border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  textarea { min-height: 80px; font-size: 15px; }
+  #complaint { min-height: 190px; font-size: 14px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+  button { font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 8px;
+           padding: 11px 12px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--bad); }
+  button.link { border: 0; background: none; padding: 8px 0; color: var(--accent); }
+  .snap { display: flex; flex-direction: column; align-items: center; justify-content: center;
+          width: 100%; min-height: 170px; margin: 12px 0 6px; border-radius: 16px; font-size: 26px;
+          background: var(--accent); border: 0; color: #fff; box-shadow: 0 6px 20px rgb(194 65 12 / .25); }
+  .snap small { font-size: 14px; font-weight: 500; opacity: .9; margin-top: 4px; }
+  .snap:active { transform: scale(.99); }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 4px; }
+  .checks label { display: flex; gap: 10px; align-items: center; color: var(--ink); font-size: 15px; margin: 9px 0; }
+  .checks input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+  .status { font-size: 14px; margin-top: 8px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+  .photo { position: relative; }
+  .photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+  .photo button { width: 100%; margin-top: 4px; padding: 6px; font-size: 13px; }
+  .steps { margin: 0; padding-left: 20px; } .steps li { margin: 6px 0; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line);
+          cursor: pointer; }
+  .item:first-child { border-top: 0; }
+  .item img, .item .noimg { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; flex: none;
+          background: var(--bg); }
+  .item .body { flex: 1; min-width: 0; }
+  .item b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px;
+          border: 1px solid var(--line); margin: 3px 4px 0 0; }
+  .pill.draft { border-color: var(--accent); color: var(--accent); }
+  .pill.bad { border-color: var(--bad); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 0; }
+  .saved { font-size: 12px; color: var(--muted); }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== Home ===== -->
+<section id="home">
+  <header>
+    <h1>Hustler Report</h1>
+    <span id="net" class="net"></span>
+  </header>
+  <button id="snapBtn" class="snap">📷 Snap<small>Photo, time and location in one tap</small></button>
+  <p class="hint">Stay back. Don't argue. Add the details later.</p>
+  <div class="row"><button id="noPhotoBtn" class="link" style="text-align:center">Report without a photo</button></div>
+
+  <div class="card">
+    <h2>My reports (<span id="count">0</span>)</h2>
+    <div id="list"></div>
+  </div>
+  <div class="row">
+    <button id="exportCsv">Export CSV</button>
+    <button id="installBtn" class="hidden">Add to home screen</button>
+  </div>
+  <p class="muted" style="margin-top:12px">Everything stays on this phone. Nothing is sent anywhere
+    except the plate lookup to NYC Open Data, until you file the complaint yourself.</p>
+  <p id="iosHint" class="muted hidden">To install on iPhone: tap Share, then <b>Add to Home Screen</b>.</p>
+</section>
+
+<!-- ===== Edit one report ===== -->
+<section id="edit" class="hidden">
+  <div class="topbar">
+    <button id="backBtn" class="link">‹ All reports</button>
+    <span id="savedNote" class="saved"></span>
+  </div>
+
+  <div class="card">
+    <h2>Photos</h2>
+    <div id="photos" class="photos"></div>
+    <button id="addPhotoBtn" style="width:100%;margin-top:10px">Add photo</button>
+    <p class="muted">Full-size originals are kept. Tap Save to put one in your camera roll.</p>
+  </div>
+
+  <div class="card">
+    <h2>Where and when</h2>
+    <div class="row">
+      <div><label for="airport">Airport</label>
+        <select id="airport" data-f="airport"><option>JFK</option><option>LGA</option></select></div>
+      <div><label for="terminal">Terminal</label><select id="terminal" data-f="terminal"></select></div>
+    </div>
+    <label for="spot">Exact spot</label>
+    <input id="spot" data-f="spot" placeholder="e.g. arrivals hall by baggage claim 3">
+    <label for="when">Time</label>
+    <input id="when" data-f="when" type="datetime-local">
+    <div id="geoNote" class="status muted"></div>
+  </div>
+
+  <div class="card">
+    <h2>Vehicle</h2>
+    <label for="plate">Plate number</label>
+    <div class="row">
+      <input id="plate" data-f="plate" placeholder="e.g. T123456C" autocapitalize="characters" autocomplete="off" style="flex:2">
+      <button id="checkPlate">Check TLC</button>
+    </div>
+    <div id="plateStatus" class="status"></div>
+    <div class="row">
+      <div><label for="color">Color</label><input id="color" data-f="color" placeholder="black"></div>
+      <div><label for="make">Make / model</label><input id="make" data-f="make" placeholder="Toyota Camry"></div>
+    </div>
+  </div>
+
+  <div class="card checks" id="behaviors">
+    <h2>What happened</h2>
+    <label><input type="checkbox" value="Driver approached travelers inside the terminal offering rides"> Approached people inside the terminal</label>
+    <label><input type="checkbox" value="Driver called out offers such as &quot;Taxi? Need a ride?&quot;"> Called out "Taxi? Need a ride?"</label>
+    <label><input type="checkbox" value="Driver solicited passengers away from the official taxi stand"> Solicited away from the taxi line</label>
+    <label><input type="checkbox" value="Vehicle had no visible TLC markings or plates"> No TLC markings on the car</label>
+    <label><input type="checkbox" value="Driver was soliciting me directly"> Solicited me directly</label>
+    <label for="fare">Flat fare quoted (optional)</label>
+    <input id="fare" data-f="fare" inputmode="decimal" placeholder="$">
+    <label for="desc">Description of the driver and anything else</label>
+    <textarea id="desc" data-f="desc" placeholder="Height, clothing, what they said, how many others were working with them"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>File it</h2>
+    <button id="build" class="primary" style="width:100%">Write my complaint</button>
+    <div id="fileBox" class="hidden">
+      <label for="complaint">Complaint text (edit if needed)</label>
+      <textarea id="complaint" data-f="text"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="copy">Copy text</button>
+        <button id="open311">Open 311</button>
+      </div>
+      <p class="muted" style="margin-top:10px">Online: choose the For-Hire Vehicle / taxi complaint and
+        paste this in. Or call 311 and read it out.
+        <a href="https://www.nyc.gov/illegalrides" target="_blank" rel="noopener">TLC: illegal rides</a></p>
+      <ol class="steps muted">
+        <li><b>Give a daytime phone number.</b> TLC calls to confirm. Miss it for 14 days and the complaint is closed.</li>
+        <li><b>Expect a hearing.</b> If you can't testify, TLC can't act.</li>
+        <li><b>Save the 311 service request number</b> below.</li>
+      </ol>
+      <p class="muted">Of 551 JFK/LGA hustler complaints in 311 since 2020, about 20% died at steps 1 and 2.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tracking</h2>
+    <div class="row">
+      <div><label for="status">Status</label><select id="status" data-f="status"></select></div>
+      <div><label for="sr">311 SR number</label><input id="sr" data-f="sr" inputmode="numeric"></div>
+    </div>
+  </div>
+  <button id="deleteBtn" class="danger" style="width:100%">Delete this report</button>
+</section>
+
+</main>
+
+<!-- Hidden camera inputs: one for new reports, one for adding to the open report -->
+<input id="camNew" type="file" accept="image/*" capture="environment" class="hidden">
+<input id="camAdd" type="file" accept="image/*" capture="environment" class="hidden">
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Terminals as of 2026. JFK T1 is the New Terminal One (phased opening).
+const TERMINALS = {
+  JFK: ["Terminal 1", "Terminal 4", "Terminal 5", "Terminal 7", "Terminal 8", "AirTrain", "Other"],
+  LGA: ["Terminal A", "Terminal B", "Terminal C", "Other"],
+};
+// Same boxes as analysis/fetch_311.py
+const BOXES = { JFK: [40.620, 40.665, -73.830, -73.745], LGA: [40.763, 40.787, -73.890, -73.855] };
+const STATUSES = ["Draft", "Filed", "TLC called me", "Hearing scheduled", "Driver fined", "Closed, no action"];
+
+/* ---------------- storage (IndexedDB) ---------------- */
+// reports: one record per sighting. photos: full-size blobs, keyed by id, linked by reportId.
+let dbp;
+function db() {
+  return dbp ??= new Promise((res, rej) => {
+    const r = indexedDB.open("hustler", 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore("reports", { keyPath: "id" });
+      d.createObjectStore("photos", { keyPath: "id" }).createIndex("reportId", "reportId");
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx(store, mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, mode);
+    const out = fn(t.objectStore(store));
+    t.oncomplete = () => res(out instanceof IDBRequest ? out.result : out);
+    t.onerror = () => rej(t.error);
+  });
+}
+const allReports = async () => (await tx("reports", "readonly", s => s.getAll())).sort((a, b) => b.id - a.id);
+const getReport = id => tx("reports", "readonly", s => s.get(id));
+const putReport = r => tx("reports", "readwrite", s => s.put(r));
+const putPhoto = p => tx("photos", "readwrite", s => s.put(p));
+const reportPhotos = id => tx("photos", "readonly", s => s.index("reportId").getAll(id));
+async function deleteReport(id) {
+  const ps = await reportPhotos(id);
+  await tx("photos", "readwrite", s => ps.forEach(p => s.delete(p.id)));
+  await tx("reports", "readwrite", s => s.delete(id));
+}
+
+// Ask the browser not to evict our data under storage pressure.
+navigator.storage?.persist?.();
+
+/* ---------------- location ---------------- */
+// Keep a warm GPS fix so Snap doesn't wait for one.
+let lastFix = null;
+function airportFor(c) {
+  if (!c) return null;
+  const hit = Object.entries(BOXES).find(([, b]) => c.lat >= b[0] && c.lat <= b[1] && c.lon >= b[2] && c.lon <= b[3]);
+  return hit ? hit[0] : null;
+}
+if (navigator.geolocation) {
+  navigator.geolocation.watchPosition(p => {
+    lastFix = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5),
+                acc: Math.round(p.coords.accuracy), t: Date.now() };
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 30000 });
+}
+const freshFix = () => (lastFix && Date.now() - lastFix.t < 120000 ? { ...lastFix } : null);
+
+/* ---------------- reports ---------------- */
+function localNow() {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+function newReport() {
+  const coords = freshFix();
+  const airport = airportFor(coords) || "JFK";
+  return {
+    id: Date.now(), when: localNow(), coords, airport, terminal: TERMINALS[airport][0],
+    spot: "", plate: "", plateResult: null, plateLicensed: null, color: "", make: "",
+    behaviors: [], fare: "", desc: "", text: "", status: "Draft", sr: "", thumb: null, photoCount: 0,
+  };
+}
+
+async function thumbnail(blob) {
+  const bmp = await createImageBitmap(blob);
+  const s = 240 / Math.max(bmp.width, bmp.height);
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+async function attachPhoto(report, file) {
+  await putPhoto({ id: Date.now() + Math.random(), reportId: report.id, blob: file, name: file.name, t: Date.now() });
+  report.photoCount = (report.photoCount || 0) + 1;
+  if (!report.thumb) { try { report.thumb = await thumbnail(file); } catch {} }
+  await putReport(report);
+}
+
+// Snap: open the camera; the report is created only once a photo comes back.
+$("snapBtn").onclick = () => $("camNew").click();
+$("camNew").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const r = newReport();
+  await putReport(r);
+  await attachPhoto(r, f);
+  openReport(r.id);
+};
+$("noPhotoBtn").onclick = async () => { const r = newReport(); await putReport(r); openReport(r.id); };
+
+/* ---------------- plate lookup ---------------- */
+// TLC registries on NYC Open Data. The FHV list is active vehicles only.
+const REGISTRIES = [
+  ["Yellow taxi (medallion)", "https://data.cityofnewyork.us/resource/rhe8-mgbb.json", "name"],
+  ["For-hire vehicle", "https://data.cityofnewyork.us/resource/8wbx-tsch.json", "name,base_name"],
+];
+const cleanPlate = p => String(p).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+async function lookupPlate(plate) {
+  const hits = [];
+  for (const [label, url, fields] of REGISTRIES) {
+    const q = new URLSearchParams({ dmv_license_plate_number: plate, $select: fields, $limit: 1 });
+    const res = await fetch(`${url}?${q}`);
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    if (rows.length) hits.push(`${label}: ${(rows[0].base_name || rows[0].name || "listed").replace(/\.+$/, "")}`);
+  }
+  return hits.length
+    ? { licensed: true, text: "TLC-licensed: " + hits.join("; ") }
+    : { licensed: false, text: "Not found in TLC medallion or active FHV registries" };
+}
+async function checkReportPlate(r) {
+  if (!r.plate) return;
+  const out = await lookupPlate(r.plate);
+  r.plateResult = out.text; r.plateLicensed = out.licensed; r.plateChecked = r.plate;
+  await putReport(r);
+}
+// Offline sightings: check queued plates as soon as we're back online.
+async function checkQueued() {
+  if (!navigator.onLine) return;
+  for (const r of await allReports()) {
+    if (r.plate && r.plateChecked !== r.plate) { try { await checkReportPlate(r); } catch { return; } }
+  }
+  renderList();
+  if (current) { current = await getReport(current.id); showPlateStatus(); }
+}
+
+/* ---------------- home ---------------- */
+async function renderList() {
+  const list = await allReports();
+  $("count").textContent = list.length;
+  $("list").innerHTML = list.length ? list.map(r => {
+    const title = r.plate ? `${r.airport} ${r.terminal} · ${r.plate}` : `${r.airport} · needs details`;
+    const when = r.when ? new Date(r.when).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+    const plate = r.plateLicensed === false ? `<span class="pill bad">Not in TLC registry</span>`
+                : r.plateLicensed ? `<span class="pill">TLC-licensed</span>`
+                : r.plate && !navigator.onLine ? `<span class="pill">Plate check queued</span>` : "";
+    return `<div class="item" data-id="${r.id}">
+      ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<div class="noimg"></div>`}
+      <div class="body"><b>${esc(title)}</b><span class="muted">${esc(when)}</span><br>
+        <span class="pill ${r.status === "Draft" ? "draft" : ""}">${esc(r.status)}</span>${plate}
+        ${r.photoCount > 1 ? `<span class="pill">${r.photoCount} photos</span>` : ""}</div>
+    </div>`;
+  }).join("") : `<p class="muted">No reports yet. Tap Snap when you see one.</p>`;
+}
+$("list").onclick = e => { const it = e.target.closest(".item"); if (it) openReport(+it.dataset.id); };
+
+/* ---------------- edit view ---------------- */
+let current = null, photoURLs = [];
+
+function fillTerminals(airport, selected) {
+  $("terminal").innerHTML = TERMINALS[airport].map(t => `<option ${t === selected ? "selected" : ""}>${esc(t)}</option>`).join("");
+}
+$("status").innerHTML = STATUSES.map(s => `<option>${esc(s)}</option>`).join("");
+
+async function openReport(id, push = true) {
+  current = await getReport(id);
+  if (!current) return showHome();
+  if (push) history.pushState({ id }, "", `#r${id}`);
+  const r = current;
+  $("airport").value = r.airport; fillTerminals(r.airport, r.terminal);
+  for (const el of document.querySelectorAll("#edit [data-f]")) {
+    if (el.id !== "airport" && el.id !== "terminal") el.value = r[el.dataset.f] ?? "";
+  }
+  document.querySelectorAll("#behaviors input[type=checkbox]").forEach(c => c.checked = r.behaviors.includes(c.value));
+  $("fileBox").classList.toggle("hidden", !r.text);
+  $("geoNote").textContent = r.coords
+    ? `GPS: ${r.coords.lat}, ${r.coords.lon} (±${r.coords.acc ?? "?"} m)${airportFor(r.coords) ? "" : ". Not inside JFK or LGA."}`
+    : "No GPS fix was saved with this report.";
+  $("savedNote").textContent = "";
+  showPlateStatus();
+  await renderPhotos();
+  $("home").classList.add("hidden"); $("edit").classList.remove("hidden");
+  scrollTo(0, 0);
+}
+
+function showPlateStatus() {
+  const r = current, el = $("plateStatus");
+  if (!r.plate) { el.textContent = ""; return; }
+  if (r.plateChecked !== r.plate) {
+    el.className = "status muted";
+    el.textContent = navigator.onLine ? "Not checked yet." : "Offline. It'll be checked when you're back online.";
+  } else if (r.plateLicensed) {
+    el.className = "status warn";
+    el.textContent = r.plateResult + ". Licensed drivers still can't solicit outside the taxi line, so report it.";
+  } else {
+    el.className = "status bad";
+    el.textContent = r.plateResult + ". Likely unlicensed. Double-check the plate.";
+  }
+}
+
+async function renderPhotos() {
+  photoURLs.forEach(URL.revokeObjectURL);
+  const ps = (await reportPhotos(current.id)).sort((a, b) => a.t - b.t);
+  photoURLs = ps.map(p => URL.createObjectURL(p.blob));
+  $("photos").innerHTML = ps.length ? ps.map((p, i) => `<div class="photo">
+      <a href="${photoURLs[i]}" target="_blank" rel="noopener"><img src="${photoURLs[i]}" alt="photo ${i + 1}"></a>
+      <button data-save="${i}">Save</button></div>`).join("")
+    : `<p class="muted" style="grid-column:1/-1;margin:0">No photos.</p>`;
+  $("photos").onclick = e => { const i = e.target.dataset.save; if (i != null) savePhoto(ps[+i], +i); };
+}
+
+// Save the full-size original. On phones the share sheet has "Save Image"; elsewhere download.
+async function savePhoto(p, i) {
+  const stamp = (current.when || "").replace(/[-:]/g, "").replace("T", "_");
+  const ext = (p.blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+  const name = `hustler_${current.airport}_${stamp}_${i + 1}.${ext}`;
+  const file = new File([p.blob], name, { type: p.blob.type || "image/jpeg" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === "AbortError") return; }
+  }
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: name });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+$("addPhotoBtn").onclick = () => $("camAdd").click();
+$("camAdd").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || !current) return;
+  await attachPhoto(current, f);
+  await renderPhotos();
+};
+
+// Autosave every field as you type.
+let saveTimer;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => { await putReport(current); $("savedNote").textContent = "Saved"; }, 300);
+}
+$("edit").addEventListener("input", e => {
+  if (!current) return;
+  const f = e.target.dataset.f;
+  if (f) current[f] = f === "plate" ? cleanPlate(e.target.value) : e.target.value;
+  if (f === "plate") showPlateStatus();
+  if (e.target.type === "checkbox") {
+    current.behaviors = [...document.querySelectorAll("#behaviors input[type=checkbox]:checked")].map(c => c.value);
+  }
+  scheduleSave();
+});
+$("airport").addEventListener("change", () => {
+  fillTerminals(current.airport, null); current.terminal = $("terminal").value; scheduleSave();
+});
+$("plate").addEventListener("blur", () => { $("plate").value = current.plate; });
+
+$("checkPlate").onclick = async () => {
+  if (!current.plate) return;
+  $("plateStatus").className = "status muted"; $("plateStatus").textContent = "Checking TLC registries...";
+  try { await checkReportPlate(current); }
+  catch { $("plateStatus").textContent = "Couldn't reach NYC Open Data. It'll retry when you're back online."; return; }
+  showPlateStatus();
+};
+
+function writeComplaint(r) {
+  const when = r.when ? new Date(r.when).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "[time]";
+  const airportName = r.airport === "JFK" ? "JFK Airport" : "LaGuardia Airport";
+  const car = [r.color, r.make].filter(Boolean).join(" ") || "a vehicle";
+  const lines = [
+    `Illegal for-hire solicitation at ${airportName}, ${r.terminal}${r.spot ? ", " + r.spot : ""}, on ${when}.`,
+    "", `Vehicle: ${car}, plate ${r.plate || "[not visible]"}.`,
+  ];
+  if (r.plateResult && r.plateChecked === r.plate) lines.push(`TLC registry check: ${r.plateResult}.`);
+  if (r.behaviors.length) lines.push("", ...r.behaviors.map(b => `- ${b}.`));
+  if (r.fare) lines.push(`- Driver quoted a flat fare of $${r.fare.replace(/^\$/, "")}.`);
+  if (r.desc) lines.push("", r.desc);
+  if (r.coords) lines.push("", `GPS at time of report: ${r.coords.lat}, ${r.coords.lon}.`);
+  lines.push("", `I have ${r.photoCount ? "photos" : "notes"} of the incident and am available to confirm details and testify at a hearing.`);
+  return lines.join("\n");
+}
+$("build").onclick = () => {
+  if (current.text && !confirm("Rewrite the complaint from the fields above? Your edits to the text will be replaced.")) return;
+  current.text = writeComplaint(current); $("complaint").value = current.text;
+  $("fileBox").classList.remove("hidden"); scheduleSave();
+  $("complaint").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("complaint").value); }
+  catch { $("complaint").select(); document.execCommand("copy"); }
+  $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy text", 1500);
+};
+$("open311").onclick = () => window.open("https://portal.311.nyc.gov/", "_blank", "noopener");
+
+$("deleteBtn").onclick = async () => {
+  if (!confirm("Delete this report and its photos?")) return;
+  await deleteReport(current.id); current = null; history.back();
+};
+
+/* ---------------- navigation ---------------- */
+async function showHome() {
+  if (current) { clearTimeout(saveTimer); await putReport(current); }
+  current = null;
+  $("edit").classList.add("hidden"); $("home").classList.remove("hidden");
+  renderList();
+}
+$("backBtn").onclick = () => history.state?.id ? history.back() : (history.replaceState(null, "", location.pathname), showHome());
+addEventListener("popstate", e => e.state?.id ? openReport(e.state.id, false) : showHome());
+
+/* ---------------- export ---------------- */
+$("exportCsv").onclick = async () => {
+  const cols = ["id", "airport", "terminal", "spot", "when", "plate", "plateResult", "color", "make", "fare",
+                "status", "sr", "lat", "lon", "photoCount", "behaviors"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = (await allReports()).map(r => cols.map(c => q(
+    c === "lat" ? r.coords?.lat : c === "lon" ? r.coords?.lon : c === "behaviors" ? r.behaviors.join("; ") : r[c])).join(","));
+  const blob = new Blob([[cols.join(","), ...rows].join("\n")], { type: "text/csv" });
+  const a = Object.assign(document.createElement("a"),
+    { href: URL.createObjectURL(blob), download: `hustler_reports_${new Date().toISOString().slice(0, 10)}.csv` });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ---------------- offline + install ---------------- */
+function showNet() {
+  $("net").textContent = navigator.onLine ? "" : "Offline: saving to phone";
+  $("net").className = "net" + (navigator.onLine ? "" : " off");
+}
+addEventListener("online", () => { showNet(); checkQueued(); });
+addEventListener("offline", showNet);
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+let installPrompt;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; $("installBtn").classList.remove("hidden"); });
+$("installBtn").onclick = async () => { installPrompt?.prompt(); installPrompt = null; $("installBtn").classList.add("hidden"); };
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("iosHint").classList.remove("hidden");
+
+/* ---------------- one-time import from v1 (localStorage) ---------------- */
+async function migrateV1() {
+  const old = JSON.parse(localStorage.getItem("hustler-reports-v1") || "[]");
+  for (const o of old) {
+    const r = { ...newReport(), ...o, status: o.status === "Not filed" ? "Draft" : o.status, photo: undefined, coords: o.coords };
+    delete r.photo;
+    await putReport(r);
+    if (o.photo) { try { await attachPhoto(r, await (await fetch(o.photo)).blob()); } catch {} }
+  }
+  localStorage.removeItem("hustler-reports-v1");
+}
+
+(async () => {
+  showNet();
+  await migrateV1();
+  const m = location.hash.match(/^#r(\d+)$/);
+  if (m) { history.replaceState({ id: +m[1] }, "", location.hash); await openReport(+m[1], false); }
+  else renderList();
+  checkQueued();
+})();
+</script>
+</body>
+</html>
